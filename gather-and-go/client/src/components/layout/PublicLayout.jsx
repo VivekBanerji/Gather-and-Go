@@ -72,15 +72,21 @@ export default function PublicLayout() {
           </div>
           <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-sm text-white/60">
             <p>© {new Date().getFullYear()} Gather&amp;Go</p>
-            <p>Made for people, places &amp; stories.</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <p>Made for people, places &amp; stories.</p>
+              <Link to="/admin/login" className="transition hover:text-white">Admin login</Link>
+            </div>
           </div>
         </div>
       </footer>
 
       {whatsapp && (
-        <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer"
-          className="fixed right-4 bottom-4 z-20 rounded-full bg-green-700 px-5 py-3 font-medium text-white shadow-lg">
-          WhatsApp us
+        <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp"
+          className="fixed right-4 bottom-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:bg-[#1ebe5d]">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
+            <path d="M20.5 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-4.8A8.4 8.4 0 1 1 20.5 11.5Z" />
+            <path d="M8.2 7.7c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.8 1.9c.1.2.1.4 0 .5l-.6.7c-.2.2-.2.4-.1.6.4.7 1 1.3 1.7 1.7.2.1.4.1.6-.1l.7-.7c.2-.2.4-.2.6-.1l1.8.9c.2.1.3.3.3.5 0 .3-.2 1.1-.7 1.4-.5.4-1.1.5-1.8.3-1-.3-2.2-.9-3.3-1.9-1-.9-1.7-2.1-1.9-3.1-.2-.9 0-1.6.3-2.1Z" />
+          </svg>
         </a>
       )}
     </>

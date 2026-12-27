@@ -1,10 +1,20 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 
-const links = [['', 'Enquiries'], ['about', 'About page'], ['places', 'Places'], ['experiences', 'Experiences'], ['trips', 'Trips'], ['stays', 'Stays']];
+const adminLinks = [
+  ['', 'Enquiries'], ['registrations', 'Registrations'], ['reservations', 'Reservations'],
+  ['tourists', 'Tourists'], ['slots', 'Slots'], ['instructors', 'Instructors'],
+  ['coadmins', 'Co-Admins'], ['about', 'About page'], ['places', 'Places'],
+  ['experiences', 'Experiences'], ['trips', 'Trips'], ['stays', 'Stays'],
+];
+const coAdminLinks = [
+  ['', 'Enquiries'], ['registrations', 'Registrations'], ['reservations', 'Reservations'],
+  ['tourists', 'Tourists'], ['slots', 'Slots'], ['instructors', 'Instructors'],
+];
 
 export default function Dashboard() {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const links = user.role === 'admin' ? adminLinks : coAdminLinks;
   return (
     <div className="min-h-screen bg-mist px-4 py-6 md:px-8 md:py-10">
       <div className="mx-auto max-w-6xl">

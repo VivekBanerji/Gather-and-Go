@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { media, withSlug } from './shared.js';
+import slotSchema from './slot.js';
 
 const schema = new mongoose.Schema({
   title: { type: String, required: true, trim: true },
@@ -10,6 +11,7 @@ const schema = new mongoose.Schema({
   gallery: [media],
   itinerary: [{ day: Number, title: String, details: String }],
   journey: [{ name: { type: String, required: true }, note: String, media: String }],
+  slots: { type: [slotSchema], default: [] },
 }, { timestamps: true });
 withSlug(schema, 'title');
 

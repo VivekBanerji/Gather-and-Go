@@ -1,5 +1,5 @@
 export const errorHandler = (err, req, res, next) => {
-  if (err.code === 11000) return res.status(409).json({ message: 'That name already exists' });
+  if (err.code === 11000) return res.status(409).json({ message: 'A record with that email or slug already exists' });
   if (err.name === 'ValidationError' || err.name === 'CastError')
     return res.status(400).json({ message: err.message });
   const status = err.status || 500;

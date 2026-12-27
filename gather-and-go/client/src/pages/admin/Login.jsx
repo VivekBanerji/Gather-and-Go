@@ -5,9 +5,9 @@ import { errorText } from '../../api';
 import munnarImage from '../../images/contact-munnar.jpg';
 
 export default function Login() {
-  const { token, login } = useAuth();
+  const { token, user, login } = useAuth();
   const [error, setError] = useState('');
-  if (token) return <Navigate to="/admin" replace />;
+  if (token && user) return <Navigate to={user.role === 'instructor' ? '/instructor/dashboard' : '/admin'} replace />;
 
   const submit = async (e) => {
     e.preventDefault();

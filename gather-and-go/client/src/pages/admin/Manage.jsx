@@ -22,4 +22,5 @@ export const ManageTrips = () => <ResourceManager key="t" title="Trips" url="/tr
     published]} />;
 
 export const ManageStays = () => <ResourceManager key="s" title="Stays" url="/stays" nameKey="name"
-  fields={[name, f('kind', 'Type', 'select', { options: ['Resort', 'Cottage', 'Homestay', 'Retreat'] }), destination, summary, cover, published]} />;
+  fields={[name, f('kind', 'Type', 'select', { options: ['Resort', 'Cottage', 'Homestay', 'Retreat'] }), destination, summary,
+    f('description', 'Details', 'textarea'), f('price', 'Price per guest in ₹', 'number'), cover, published]} />;

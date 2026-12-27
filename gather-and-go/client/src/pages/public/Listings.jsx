@@ -31,5 +31,5 @@ export const Trips = () => <Listing key="t" title="Trips" url="/trips"
   })} />;
 
 export const Stays = () => <Listing key="s" title="Stays" url="/stays"
-  toCard={(s) => ({ to: '/contact', image: s.coverImage, title: s.name, text: s.summary,
+  toCard={(s) => ({ to: `/stays/${s.slug}`, image: s.coverImage, title: s.name, text: s.summary,
     tag: [s.kind, s.destination?.name].filter(Boolean).join(' · ') })} />;

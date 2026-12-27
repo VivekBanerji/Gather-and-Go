@@ -30,9 +30,24 @@ Use the admin **About page** tab to upload or replace the photo shown on the Abo
          "AllowedMethods":["PUT"],
          "AllowedHeaders":["content-type"]}]
 
+ID proofs must use a separate private bucket. Set `R2_PRIVATE_BUCKET` to a bucket that is not connected to a public custom domain, and use a CORS policy like this (include your live site origin too):
+
+       [{"AllowedOrigins":["http://localhost:5173"],
+         "AllowedMethods":["PUT","GET"],
+         "AllowedHeaders":["content-type"]}]
+
+The app only returns short-lived authorized links for viewing those files.
+
+## Bookings and staff roles
+
+- Run `npm run seed` to provision the Super Admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD`; create Co-Admin and Instructor accounts from the admin studio.
+- Public bookings store payment requests only. No card or online payment is collected; Admins/Co-Admins confirm receipts and update balances manually.
+- Admins and Co-Admins manage bookings, rosters and slots. Only Admins manage Co-Admin accounts and trip/stay content. Instructors see only their assigned slots and rosters.
+
 ## Deploying
 
-- Set `CLIENT_URL` and `VITE_API_URL` to the live addresses.
+- The Vite development server proxies `/api` to `http://localhost:5000`, so the frontend can also be opened through a tunnel without the browser trying to reach its own `localhost`.
+- For deployment, set `CLIENT_URL` and `VITE_API_URL` to the live addresses. `VITE_API_URL=/api` works when the frontend host routes `/api` to the backend; otherwise, set it to the backend's absolute URL.
 - Behind a hosting proxy set `TRUST_PROXY=1`, so rate limits apply per visitor.
 - The frontend host must send every path to `index.html`.
 
