@@ -1,0 +1,24 @@
+import { Link } from 'react-router-dom';
+
+export default function Card({ to, image, title, text, tag }) {
+  const body = (
+    <article className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition hover:shadow-xl motion-safe:hover:-translate-y-1">
+      <div className="aspect-4/3 overflow-hidden bg-linear-to-br from-leaf/30 to-sun/20">
+        {image && <img src={image} alt={title} loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />}
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        {tag && <p className="mb-1 text-sm font-medium text-sun">{tag}</p>}
+        <h3 className="text-lg font-semibold">{title}</h3>
+        {text && <p className="mt-1 line-clamp-3 text-stone-600">{text}</p>}
+        {to && <p className="mt-auto pt-4 font-medium text-leaf">View details →</p>}
+      </div>
+    </article>
+  );
+  return to ? <Link to={to} className="block h-full">{body}</Link> : body;
+}
+
+export const TripCard = ({ trip }) => (
+  <Card to={`/trips/${trip.slug}`} image={trip.coverImage} title={trip.title} text={trip.summary}
+    tag={trip.price != null ? `₹${trip.price.toLocaleString('en-IN')}` : 'Price on request'} />
+);

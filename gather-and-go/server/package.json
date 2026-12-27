@@ -1,0 +1,22 @@
+{
+  "name": "gather-and-go-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "seed": "node utils/seedAdmin.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3",
+    "@aws-sdk/s3-request-presigner": "^3",
+    "bcryptjs": "^3",
+    "cors": "^2",
+    "dotenv": "^17",
+    "express": "^5",
+    "express-rate-limit": "^8",
+    "helmet": "^8",
+    "jsonwebtoken": "^9",
+    "mongoose": "^8"
+  }
+}

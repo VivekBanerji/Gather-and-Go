@@ -1,0 +1,26 @@
+import { useFetch } from '../../api';
+import Card from '../../components/cards/Card.jsx';
+import Status from '../../components/Status.jsx';
+
+function Listing({ title, url, toCard }) {
+  const { data, loading, error } = useFetch(url);
+  return (
+    <>
+      <h1 className="mb-6 text-3xl font-bold">{title}</h1>
+      {!data ? <Status loading={loading} error={error} /> : (
+        <div className="grid-cards">{data.map((d) => <Card key={d._id} {...toCard(d)} />)}</div>
+      )}
+      {data?.length === 0 && <p>Coming soon.</p>}
+    </>
+  );
+}
+
+export const Experiences = () => <Listing key="e" title="Experiences" url="/experiences"
+  toCard={(e) => ({ image: e.coverImage, title: e.title, text: e.summary })} />;
+
+export const Destinations = () => <Listing key="d" title="Destinations" url="/destinations"
+  toCard={(d) => ({ to: `/destinations/${d.slug}`, image: d.coverImage, title: d.name, text: d.summary })} />;
+
+export const Stays = () => <Listing key="s" title="Stays" url="/stays"
+  toCard={(s) => ({ to: '/contact', image: s.coverImage, title: s.name, text: s.summary,
+    tag: [s.kind, s.destination?.name].filter(Boolean).join(' · ') })} />;
