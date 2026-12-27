@@ -1,0 +1,11 @@
+@"
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+"@ | Set-Content .gitignore -Encoding ascii
+*.log
+.DS_Store
+Thumbs.db
+*.zip
