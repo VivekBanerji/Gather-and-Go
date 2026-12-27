@@ -3,10 +3,35 @@ import { Link } from 'react-router-dom';
 import * as THREE from 'three';
 
 const STOPS = [
-  { name: 'Munnar', slug: 'munnar', line: 'Roll into endless tea hills with good company.' },
-  { name: 'Kolukkumalai', slug: 'kolukkumalai', line: 'Climb above the clouds and meet the sunrise.' },
-  { name: 'Vattavada', slug: 'vattavada', line: 'Slow down where the farm valleys begin.' },
+  {
+    name: 'Munnar',
+    slug: 'munnar',
+    eyebrow: 'THE TEA GARDEN HILLS',
+    line: 'Wake up to rolling tea estates, cool mountain air and roads that disappear into the mist.',
+    detail: 'Tea gardens · Viewpoints · Waterfalls',
+    time: '2–3 days',
+    position: 'center 56%',
+  },
+  {
+    name: 'Kolukkumalai',
+    slug: 'kolukkumalai',
+    eyebrow: 'ABOVE THE CLOUDS',
+    line: 'Take the rugged mountain route to sunrise views and one of the highest tea-growing regions.',
+    detail: 'Jeep safari · Sunrise · Mountain views',
+    time: '1 day',
+    position: 'center 42%',
+  },
+  {
+    name: 'Vattavada',
+    slug: 'vattavada',
+    eyebrow: 'THE QUIETER SIDE OF THE HILLS',
+    line: 'Explore peaceful valleys, vegetable farms and winding roads beyond the busy hill station.',
+    detail: 'Farm trails · Valley drives · Local produce',
+    time: '1–2 days',
+    position: 'center 65%',
+  },
 ];
+
 
 const { lerp, smoothstep, clamp } = THREE.MathUtils;
 const roadX = (z) => Math.sin(z * 0.06) * 9;
@@ -252,6 +277,9 @@ export default function HillJourney() {
       return; // no WebGL: the text still shows on a green background
     }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
@@ -260,29 +288,58 @@ export default function HillJourney() {
     const { scene, sky, dome, ridges, jeep, wheels, sun, key, mist, birds, dust } = world;
     const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 700);
     let frame = 0, current = still ? 0.45 : 0, last = current;
+    const cameraPosition = new THREE.Vector3();
+    const cameraLook = new THREE.Vector3();
+    const desiredCamera = new THREE.Vector3();
+    const desiredLook = new THREE.Vector3();
+    let cameraReady = false;
 
     const draw = (time) => {
       const rect = section.current.getBoundingClientRect();
       const range = rect.height - innerHeight;
       const target = still || range <= 0 ? 0.45 : clamp(-rect.top / range, 0, 1);
       current = still ? target : lerp(current, target, 0.07);
-      const speed = Math.min(1, Math.abs(current - last) * 500);
+      const travel = Math.abs(current - last);
+      const speed = Math.min(1, travel * 500);
       last = current;
 
       const z = 75 - current * 150;
-      const bounce = still ? 0 : Math.sin(time * 0.02) * 0.025 * speed;
+      // Small suspension movements continue while travelling, with stronger response over bumps.
+      const roadAhead = roadY(z - 1.5);
+      const roadBehind = roadY(z + 1.5);
+      const pitch = Math.atan2(roadAhead - roadBehind, 3);
+      const curve = roadX(z - 2) - 2 * roadX(z) + roadX(z + 2);
+      const steering = clamp(curve * 0.055, -0.16, 0.16);
+      const bounce = still ? 0 : Math.sin(time * 0.012) * 0.018 + Math.sin(time * 0.027) * 0.008;
+      const roadRoll = clamp((roadX(z - 2) - roadX(z + 2)) * 0.012, -0.08, 0.08);
       jeep.position.set(roadX(z), roadY(z) + bounce, z);
       jeep.lookAt(roadX(z - 1), roadY(z - 1), z - 1);
-      wheels.forEach((w) => { w.rotation.x = current * 330; });
+      jeep.rotation.x += pitch * 0.35 + Math.sin(time * 0.018) * 0.006;
+      jeep.rotation.z += roadRoll + Math.sin(time * 0.014) * 0.008;
+      // The front axle steers into the bend; all four wheels rotate with distance travelled.
+      wheels.forEach((w, n) => {
+        w.rotation.x = current * 341;
+        w.rotation.y = n >= 2 ? steering : 0;
+      });
 
       // Camera: close chase, then a high wide view at the summit, then a side angle
       const summit = Math.exp(-((current - 0.5) ** 2) / 0.025);
       const side = smoothstep(current, 0.68, 0.95);
-      camera.position.set(
+      desiredCamera.set(
         roadX(z + 9) + summit * 5 + side * 7,
-        roadY(z) + 3.2 + summit * 6 + side * 1.5,
-        z + 9.5 + summit * 5 - side * 2);
-      camera.lookAt(roadX(z - 6), roadY(z) + 1.6, z - 6);
+        roadY(z) + 3.5 + summit * 6 + side * 1.5,
+        z + 10.5 + summit * 5 - side * 2);
+      desiredLook.set(roadX(z - 6), roadY(z) + 1.55, z - 6);
+      if (!cameraReady) {
+        cameraPosition.copy(desiredCamera);
+        cameraLook.copy(desiredLook);
+        cameraReady = true;
+      } else {
+        cameraPosition.lerp(desiredCamera, still ? 1 : 0.055);
+        cameraLook.lerp(desiredLook, still ? 1 : 0.075);
+      }
+      camera.position.copy(cameraPosition);
+      camera.lookAt(cameraLook);
 
       const i = current < 0.5 ? 0 : 1, t = clamp(current * 2 - i, 0, 1);
       sky.uniforms.top.value.lerpColors(SKIES[i][0], SKIES[i + 1][0], t);
@@ -300,14 +357,20 @@ export default function HillJourney() {
       key.target.position.copy(jeep.position);
 
       mist.position.x = Math.sin(time * 0.00012) * 4;
+      mist.position.z = Math.cos(time * 0.00008) * 3;
       birds.position.set(((time * 0.003) % 90) - 45, roadY(z) + 14, z - 55);
-      birds.children.forEach((b, n) => { b.scale.y = Math.sin(time * 0.008 + n); });
+      birds.children.forEach((b, n) => {
+        const flap = Math.sin(time * 0.009 + n * 0.8);
+        b.scale.y = 0.65 + Math.abs(flap) * 0.8;
+        b.rotation.z = flap * 0.12;
+      });
       dust.forEach((puff) => {
         const age = (time * 0.0007 + puff.userData.seed) % 1;
         const back = z + 1.8 + age * 6;
         puff.position.set(roadX(back) + (puff.userData.seed - 0.5) * 2.2, roadY(back) + 0.3 + age * 1.2, back);
         puff.scale.setScalar(0.6 + age * 2.4);
-        puff.material.opacity = (1 - age) * 0.5 * speed;
+        puff.material.opacity = (1 - age) * 0.34 * Math.max(speed, still ? 0 : 0.12);
+        puff.position.x += Math.sin(time * 0.002 + puff.userData.seed * 10) * 0.004;
       });
 
       renderer.render(scene, camera);

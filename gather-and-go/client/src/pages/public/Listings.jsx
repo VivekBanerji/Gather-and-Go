@@ -21,6 +21,15 @@ export const Experiences = () => <Listing key="e" title="Experiences" url="/expe
 export const Destinations = () => <Listing key="d" title="Destinations" url="/destinations"
   toCard={(d) => ({ to: `/destinations/${d.slug}`, image: d.coverImage, title: d.name, text: d.summary })} />;
 
+export const Trips = () => <Listing key="t" title="Trips" url="/trips"
+  toCard={(t) => ({
+    to: `/trips/${t.slug}`,
+    image: t.coverImage,
+    title: t.title,
+    text: t.summary,
+    tag: t.price != null ? `₹${t.price.toLocaleString('en-IN')}` : 'Price on request',
+  })} />;
+
 export const Stays = () => <Listing key="s" title="Stays" url="/stays"
   toCard={(s) => ({ to: '/contact', image: s.coverImage, title: s.name, text: s.summary,
     tag: [s.kind, s.destination?.name].filter(Boolean).join(' · ') })} />;

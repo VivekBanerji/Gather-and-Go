@@ -1,11 +1,21 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export default function Card({ to, image, title, text, tag }) {
+  const [failedImage, setFailedImage] = useState('');
+  const showImage = image && image !== failedImage;
   const body = (
     <article className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition hover:shadow-xl motion-safe:hover:-translate-y-1">
       <div className="aspect-4/3 overflow-hidden bg-linear-to-br from-leaf/30 to-sun/20">
-        {image && <img src={image} alt={title} loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />}
+        {showImage ? (
+          <img src={image} alt={title} loading="lazy" onError={() => setFailedImage(image)}
+            className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-leaf/70" aria-label="Photo coming soon">
+            <span className="font-display text-xl font-semibold">Gather&amp;Go</span>
+            <span className="text-sm">Photo coming soon</span>
+          </div>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-5">
         {tag && <p className="mb-1 text-sm font-medium text-sun">{tag}</p>}

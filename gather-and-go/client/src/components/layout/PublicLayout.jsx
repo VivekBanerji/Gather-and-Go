@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
-const links = ['experiences', 'destinations', 'stays', 'about', 'contact'];
+const links = ['experiences', 'destinations', 'trips', 'stays', 'about', 'contact'];
 
 export default function PublicLayout() {
   const { pathname } = useLocation();
@@ -14,18 +14,27 @@ export default function PublicLayout() {
   }, [pathname]);
 
   const navClass = ({ isActive }) =>
-    `rounded-full px-4 py-2 capitalize ${isActive ? 'bg-leaf text-white' : 'hover:bg-leaf/10'}`;
+    `rounded-full px-4 py-2 text-sm font-medium capitalize transition ${isActive ? 'bg-leaf text-white shadow-sm' : 'text-stone-600 hover:bg-leaf/10 hover:text-leaf'}`;
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-mist">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link to="/" className="text-xl font-bold text-leaf">Gather&amp;Go</Link>
-          <button className="cursor-pointer rounded-full border border-stone-300 px-4 py-2 md:hidden"
-            aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
+      <header className="sticky top-0 z-20 border-b border-leaf/10 bg-mist/90 shadow-sm backdrop-blur-xl">
+        <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between px-6">
+          <Link to="/" className="group flex items-center gap-3 text-leaf">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-leaf font-display text-xl text-white shadow-sm transition group-hover:-rotate-3">
+              G
+            </span>
+            <span>
+              <span className="block text-lg leading-tight font-bold">Gather&amp;Go</span>
+              <span className="block text-[0.65rem] font-medium tracking-[0.18em] text-stone-500 uppercase">Stories worth living</span>
+            </span>
+          </Link>
+          <button className="cursor-pointer rounded-full border border-leaf/20 bg-white px-4 py-2 text-sm font-medium text-leaf shadow-sm transition hover:bg-leaf/5 md:hidden"
+            aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setOpen(!open)}>
             {open ? 'Close' : 'Menu'}
           </button>
-          <nav id="menu" className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-16 flex-col gap-1 border-b border-stone-200 bg-mist p-4 md:static md:flex md:flex-row md:border-0 md:p-0`}>
+          <nav id="menu" className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-[4.5rem] flex-col gap-1 border-b border-leaf/10 bg-mist/95 p-4 shadow-lg backdrop-blur-xl md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none`}>
             {links.map((l) => <NavLink key={l} to={`/${l}`} className={navClass}>{l}</NavLink>)}
           </nav>
         </div>
@@ -35,17 +44,37 @@ export default function PublicLayout() {
         <div key={pathname} className="page-enter"><Outlet /></div>
       </main>
 
-      <footer className="bg-leaf px-6 py-10 text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-6">
-          <div>
-            <p className="text-xl font-bold">Gather&amp;Go</p>
-            <p>Stories Worth Living</p>
+      <footer className="bg-linear-to-br from-[#0d3328] via-leaf to-[#174a37] px-6 text-white">
+        <div className="mx-auto max-w-6xl py-12 md:py-16">
+          <div className="grid gap-10 md:grid-cols-[1.4fr_.8fr_1fr]">
+            <div>
+              <Link to="/" className="inline-flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/20 bg-white/10 font-display text-2xl">G</span>
+                <span className="text-2xl font-bold">Gather&amp;Go</span>
+              </Link>
+              <p className="mt-4 max-w-sm leading-relaxed text-white/70">
+                Thoughtful journeys through Kerala, made richer by the people and stories along the way.
+              </p>
+            </div>
+            <div>
+              <p className="mb-4 text-sm font-semibold tracking-[0.16em] text-amber-200 uppercase">Explore</p>
+              <nav className="grid grid-cols-2 gap-x-4 gap-y-3 capitalize">
+                {links.map((l) => <Link key={l} to={`/${l}`} className="text-white/75 transition hover:text-white">{l}</Link>)}
+              </nav>
+            </div>
+            <div className="rounded-3xl border border-white/15 bg-white/5 p-6">
+              <p className="font-display text-2xl">Have a place in mind?</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/70">Let’s turn that idea into a journey worth remembering.</p>
+              <Link to="/contact" className="mt-5 inline-flex rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-leaf transition hover:bg-amber-100">
+                Plan a trip <span aria-hidden="true" className="ml-2">→</span>
+              </Link>
+            </div>
           </div>
-          <nav className="flex flex-wrap gap-4 capitalize">
-            {links.map((l) => <Link key={l} to={`/${l}`} className="hover:underline">{l}</Link>)}
-          </nav>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-sm text-white/60">
+            <p>© {new Date().getFullYear()} Gather&amp;Go</p>
+            <p>Made for people, places &amp; stories.</p>
+          </div>
         </div>
-        <p className="mx-auto mt-6 max-w-6xl text-sm">© {new Date().getFullYear()} Gather&amp;Go</p>
       </footer>
 
       {whatsapp && (

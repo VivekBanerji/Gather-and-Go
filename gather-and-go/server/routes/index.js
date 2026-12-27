@@ -5,6 +5,7 @@ import { crud } from '../controllers/crud.js';
 import { login } from '../controllers/auth.js';
 import * as enquiries from '../controllers/enquiries.js';
 import { presign } from '../controllers/uploads.js';
+import { getAboutPage, updateAboutPage } from '../controllers/aboutPage.js';
 import Destination from '../models/Destination.js';
 import Experience from '../models/Experience.js';
 import Trip from '../models/Trip.js';
@@ -24,6 +25,8 @@ const resource = (Model, populate) => {
 
 const api = Router();
 api.post('/auth/login', limit(10), login);
+api.get('/content/about', getAboutPage);
+api.put('/content/about', requireAuth, updateAboutPage);
 api.use('/destinations', resource(Destination));
 api.use('/experiences', resource(Experience));
 api.use('/trips', resource(Trip, 'destination'));

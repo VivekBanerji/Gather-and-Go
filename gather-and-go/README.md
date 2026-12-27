@@ -17,6 +17,8 @@ Needs Node 20.19+ (or 22.12+) and MongoDB (local or Atlas).
 
 Site: http://localhost:5173  Admin: http://localhost:5173/admin
 
+Use the admin **About page** tab to upload or replace the photo shown on the About page. This uses the Cloudflare R2 settings below.
+
 ## Cloudflare R2
 
 1. Create a bucket and an API token with Object Read & Write for that bucket.

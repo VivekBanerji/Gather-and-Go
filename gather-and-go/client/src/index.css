@@ -1,27 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
 @theme {
   --color-leaf: #14503c;
   --color-sun: #c2521c;
-  --color-mist: #f4f6f1;
+  --color-mist: #f7f3ea;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
 }
 
 html { scroll-behavior: smooth; }
-body { @apply bg-mist text-stone-800 antialiased; }
-h1, h2 { @apply tracking-tight; }
+/* clip stops the sideways scrollbar and keeps sticky sections working */
+body { @apply bg-mist text-stone-800 antialiased; overflow-x: clip; }
+h1, h2 { @apply font-display tracking-tight; }
 
 input, select, textarea { @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base; }
 input[type="checkbox"] { @apply w-auto; }
 :focus-visible { @apply outline-2 outline-offset-2 outline-sun; }
 
 @layer components {
-  .btn { @apply inline-block cursor-pointer rounded-full bg-leaf px-6 py-3 font-medium text-white transition hover:brightness-125 disabled:opacity-50; }
+  .btn { @apply pointer-events-auto inline-block cursor-pointer rounded-full bg-leaf px-6 py-3 font-medium text-white shadow-md transition hover:brightness-125 disabled:opacity-50; }
   .grid-cards { @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .page-enter { animation: page-in 0.4s ease-out backwards; }
+  .page-enter { animation: page-in 0.5s ease-out backwards; }
 }
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(20px); }
 }

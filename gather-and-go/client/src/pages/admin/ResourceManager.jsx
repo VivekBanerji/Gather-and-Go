@@ -14,20 +14,37 @@ function Field({ field, value, onChange }) {
 
   if (type === 'media')
     return (
-      <div>
-        <p>{label}</p>
-        {value && <p className="text-sm break-all">{value} <button type="button" className="text-red-700" onClick={() => onChange('')}>Remove</button></p>}
+      <div className="min-w-0">
+        <p className="mb-2 font-medium">{label}</p>
+        {value && (
+          <div className="mb-3 flex items-center gap-3 rounded-2xl bg-mist p-3">
+            <img src={value} alt="" className="h-16 w-20 rounded-xl object-cover" />
+            <button type="button" className="text-sm font-medium text-red-700 hover:underline" onClick={() => onChange('')}>Remove image</button>
+          </div>
+        )}
         <MediaUploader imagesOnly={field.imagesOnly} onUploaded={(m) => onChange(m.url)} />
       </div>
     );
 
   if (type === 'gallery')
     return (
-      <div>
-        <p>{label}</p>
-        {(value || []).map((m) => (
-          <p key={m.url} className="text-sm break-all">{m.url} <button type="button" className="text-red-700" onClick={() => onChange((list) => list.filter((x) => x.url !== m.url))}>Remove</button></p>
-        ))}
+      <div className="min-w-0">
+        <p className="mb-2 font-medium">{label}</p>
+        <div className="mb-3 flex flex-wrap gap-3">
+          {(value || []).map((m) => (
+            <div key={m.url} className="relative">
+              {m.type === 'video' ? (
+                <video src={m.url} controls className="h-24 w-32 rounded-xl bg-stone-900 object-cover" />
+              ) : (
+                <img src={m.url} alt="" className="h-24 w-32 rounded-xl object-cover" />
+              )}
+              <button type="button" aria-label="Remove media" className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-700 text-sm text-white shadow"
+                onClick={() => onChange((list) => list.filter((x) => x.url !== m.url))}>
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
         <MediaUploader onUploaded={(m) => onChange((list) => [...(list || []), m])} />
       </div>
     );
@@ -103,30 +120,57 @@ export default function ResourceManager({ title, url, nameKey, fields }) {
   };
 
   return (
-    <>
-      <div className="mb-4 flex justify-between">
-        <h1 className="text-2xl font-bold">{title}</h1>
-        <button className="btn" onClick={() => { setForm({}); setNote(''); }}>Add new</button>
+    <section>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold tracking-[0.18em] text-sun uppercase">Manage your catalog</p>
+          <h2 className="mt-1 font-display text-4xl text-leaf">{title}</h2>
+        </div>
+        <button className="btn" onClick={() => { setForm({}); setNote(''); }}>+ Add new</button>
       </div>
-      <p role="status" className="mb-3">{note}</p>
+      {note && <p role="status" className="mb-4 rounded-2xl bg-white px-4 py-3 text-sm text-leaf shadow-sm">{note}</p>}
 
       {form && (
-        <form key={form._id || 'new'} onSubmit={save} className="mb-6 grid gap-3 rounded-xl bg-white p-4">
-          {fields.map((f) => <Field key={f.name} field={f} value={form[f.name]} onChange={change(f.name)} />)}
-          <div className="flex gap-3">
+        <form key={form._id || 'new'} onSubmit={save} className="mb-6 grid gap-5 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm md:p-7">
+          <h3 className="font-display text-2xl text-leaf">{form._id ? `Edit ${form[nameKey]}` : `Add ${title.toLowerCase()}`}</h3>
+          <div className="grid gap-4">
+            {fields.map((f) => <Field key={f.name} field={f} value={form[f.name]} onChange={change(f.name)} />)}
+          </div>
+          <div className="flex flex-wrap gap-3 border-t border-stone-100 pt-4">
             <button className="btn">Save</button>
-            <button type="button" onClick={() => setForm(null)}>Cancel</button>
+            <button type="button" className="rounded-full px-5 py-3 font-medium text-stone-600 transition hover:bg-mist" onClick={() => setForm(null)}>Cancel</button>
           </div>
         </form>
       )}
 
-      {!data ? <Status loading={loading} error={error} /> : data.map((item) => (
-        <div key={item._id} className="mb-2 flex gap-4 rounded-xl bg-white p-3">
-          <span className="flex-1">{item[nameKey]} {!item.isPublished && <em className="text-stone-500">(hidden)</em>}</span>
-          <button onClick={() => { setForm(item); setNote(''); }}>Edit</button>
-          <button className="text-red-700" onClick={() => remove(item)}>Delete</button>
+      {!data ? <Status loading={loading} error={error} /> : data.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-leaf/25 bg-white px-6 py-14 text-center">
+          <p className="font-display text-2xl text-leaf">Nothing here yet.</p>
+          <p className="mt-2 text-stone-500">Add your first item to get started.</p>
         </div>
-      ))}
-    </>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {data.map((item) => (
+            <article key={item._id} className="flex min-w-0 items-center gap-4 rounded-3xl border border-stone-200 bg-white p-4 shadow-sm">
+              {item.coverImage ? (
+                <img src={item.coverImage} alt="" className="h-20 w-24 shrink-0 rounded-2xl object-cover" />
+              ) : (
+                <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-leaf/15 to-sun/15 text-xs font-medium text-leaf/70">No cover</div>
+              )}
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate font-semibold text-leaf">{item[nameKey]}</h3>
+                <p className="mt-1 text-sm text-stone-500">{item.isPublished ? 'Published' : 'Hidden from site'}</p>
+              </div>
+              <div className="flex shrink-0 flex-col gap-2">
+                <button className="rounded-full bg-mist px-4 py-1.5 text-sm font-medium text-leaf transition hover:bg-leaf/10"
+                  onClick={() => { setForm(item); setNote(''); }}>Edit</button>
+                <button className="rounded-full px-4 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                  onClick={() => remove(item)}>Delete</button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
