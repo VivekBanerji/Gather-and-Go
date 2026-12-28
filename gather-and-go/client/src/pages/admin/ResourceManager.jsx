@@ -173,6 +173,8 @@ export default function ResourceManager({ title, url, nameKey, fields, initialVa
   const { data, loading, error, reload } = useFetch(url);
   const [form, setForm] = useState(null);
   const [note, setNote] = useState('');
+  const [hiddenIds, setHiddenIds] = useState(() => new Set());
+  const items = data?.filter((item) => !hiddenIds.has(String(item._id)));
 
   const change = (name) => (v) =>
     setForm((f) => f && { ...f, [name]: typeof v === 'function' ? v(f[name]) : v });
@@ -199,8 +201,21 @@ export default function ResourceManager({ title, url, nameKey, fields, initialVa
 
   const remove = async (item) => {
     if (!confirm(`Delete "${item[nameKey]}"?`)) return;
-    try { await api.delete(`${url}/${item._id}`); setForm(null); reload(); }
-    catch (err) { setNote(errorText(err)); }
+    const id = String(item._id);
+    setHiddenIds((ids) => new Set(ids).add(id));
+    try {
+      const { data: result } = await api.delete(`${url}/${id}`);
+      setForm(null);
+      setNote(result.message);
+      reload();
+    } catch (err) {
+      setHiddenIds((ids) => {
+        const next = new Set(ids);
+        next.delete(id);
+        return next;
+      });
+      setNote(errorText(err));
+    }
   };
 
   return (
@@ -239,14 +254,14 @@ export default function ResourceManager({ title, url, nameKey, fields, initialVa
         </form>
       )}
 
-      {!data ? <Status loading={loading} error={error} /> : data.length === 0 ? (
+      {!data ? <Status loading={loading} error={error} /> : items.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-leaf/25 bg-white px-6 py-14 text-center">
           <p className="font-display text-2xl text-leaf">Nothing here yet.</p>
           <p className="mt-2 text-stone-500">Add your first item to get started.</p>
         </div>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
-          {data.map((item) => (
+          {items.map((item) => (
             <article key={item._id} className="flex min-w-0 items-center gap-4 rounded-3xl border border-stone-200 bg-white p-4 shadow-sm">
               {item.coverImage ? (
                 <img src={item.coverImage} alt="" className="h-20 w-24 shrink-0 rounded-2xl object-cover" />

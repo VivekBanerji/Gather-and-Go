@@ -1,25 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-leaf: #14503c;
-  --color-sun: #c2521c;
-  --color-mist: #f7f3ea;
+  --color-forest: #0B3D28;
+  --color-cream: #FAF8F2;
+  --color-sand: #FBEBD5;
+  --color-ink: #14261E;
+  --color-muted: #526059;
+  --color-border: #E5E0D5;
+  --color-dark-border: rgba(255, 255, 255, 0.14);
+  --color-leaf: #0B3D28;
+  --color-sun: #9A613A;
+  --color-mist: #FAF8F2;
   --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Fraunces', Georgia, serif;
+  --font-display: 'Inter', system-ui, sans-serif;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 /* clip stops the sideways scrollbar and keeps sticky sections working */
-body { @apply bg-mist text-stone-800 antialiased; overflow-x: clip; }
-h1, h2 { @apply font-display tracking-tight; }
+body { @apply bg-cream text-ink antialiased; overflow-x: clip; }
+h1, h2 { @apply font-display leading-[1.1] tracking-tight; }
 
-input, select, textarea { @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-stone-800 placeholder:text-stone-400; }
+input, select, textarea { @apply w-full rounded-2xl border border-border bg-white px-4 py-3 text-base text-ink placeholder:text-muted; }
 input[type="checkbox"], input[type="radio"] { @apply w-auto; }
 :focus-visible { @apply outline-2 outline-offset-2 outline-sun; }
 
 @layer components {
-  .btn { @apply pointer-events-auto inline-block cursor-pointer rounded-full bg-leaf px-6 py-3 font-medium text-white shadow-md transition hover:brightness-125 disabled:opacity-50; }
+  .btn { @apply pointer-events-auto inline-block cursor-pointer rounded-full bg-forest px-6 py-3 font-medium text-cream transition hover:brightness-110 disabled:opacity-50; }
+  .bg-forest .btn { @apply bg-cream text-forest; }
+  .bg-forest form a { @apply text-cream; }
+  .bg-forest form input:not([type="checkbox"]):not([type="radio"]),
+  .bg-forest form textarea { @apply rounded-2xl border border-white/30 bg-white/95 backdrop-blur-md; }
   .grid-cards { @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3; }
 }
 

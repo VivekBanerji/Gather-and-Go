@@ -16,11 +16,11 @@ export const About = () => {
     <article className="space-y-20 py-4 md:space-y-28 md:py-10">
       <section className="grid items-center gap-10 md:grid-cols-[1.05fr_.95fr] md:gap-14">
         <div>
-          <p className="text-sm font-semibold tracking-[0.2em] text-sun uppercase">People. Places. Possibilities.</p>
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-sun uppercase">People. Places. Possibilities.</p>
           <h1 className="mt-5 max-w-2xl text-5xl leading-[1.08] font-semibold text-leaf md:text-6xl">
             Bringing people, places and experiences together.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-600">
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
             Gather&amp;Go is a Kerala-based travel and experience company built on a simple belief:
             travel is not just where you go, but who you meet and how it makes you feel.
           </p>
@@ -32,11 +32,11 @@ export const About = () => {
           </div>
         </div>
 
-        <figure className="relative min-h-[26rem] overflow-hidden rounded-[2rem] bg-linear-to-br from-leaf via-emerald-800 to-amber-900 shadow-xl md:min-h-[34rem]">
+        <figure className="relative min-h-[26rem] overflow-hidden rounded-md bg-leaf md:min-h-[34rem]">
           {data?.image ? (
             <img src={data.image} alt="A moment from a Gather&Go journey in Kerala" className="absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <div className="absolute inset-0 flex flex-col justify-between p-8 text-white md:p-10">
+            <div className="absolute inset-0 flex flex-col justify-between p-8 text-cream md:p-10">
               <span className="text-sm font-medium tracking-[0.2em] text-amber-200 uppercase">Rooted in Kerala</span>
               <div>
                 <p className="font-display max-w-sm text-4xl leading-tight md:text-5xl">The best journeys bring us closer.</p>
@@ -50,13 +50,13 @@ export const About = () => {
         </figure>
       </section>
 
-      <section className="rounded-[2rem] bg-white px-6 py-10 shadow-sm md:px-12 md:py-14">
+      <section className="rounded-2xl bg-sand px-6 py-10 md:px-12 md:py-14">
         <div className="grid gap-8 md:grid-cols-[.8fr_1.2fr] md:gap-14">
           <div>
-            <p className="text-sm font-semibold tracking-[0.2em] text-sun uppercase">Our story</p>
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-sun uppercase">Our story</p>
             <h2 className="mt-3 text-4xl font-semibold text-leaf md:text-5xl">Travel is a feeling.</h2>
           </div>
-          <div className="space-y-4 text-lg leading-relaxed text-stone-600">
+          <div className="space-y-4 text-lg leading-relaxed text-muted">
             <p>
               We are a team of travel enthusiasts who believe the best way to experience a place
               is through its people. The conversations, local flavours and unexpected turns are
@@ -72,15 +72,15 @@ export const About = () => {
 
       <section>
         <div className="mb-8 max-w-2xl">
-          <p className="text-sm font-semibold tracking-[0.2em] text-sun uppercase">What matters to us</p>
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-sun uppercase">What matters to us</p>
           <h2 className="mt-3 text-4xl font-semibold text-leaf md:text-5xl">A little more human.</h2>
         </div>
         <ul className="grid gap-4 md:grid-cols-3">
           {values.map(([number, title, description]) => (
-            <li key={number} className="rounded-3xl border border-leaf/10 bg-white p-7 shadow-sm">
+            <li key={number} className="rounded-2xl border border-border bg-white p-7">
               <p className="font-display text-4xl text-sun/80">{number}</p>
               <h3 className="mt-6 text-xl font-semibold text-leaf">{title}</h3>
-              <p className="mt-3 leading-relaxed text-stone-600">{description}</p>
+              <p className="mt-3 leading-relaxed text-muted">{description}</p>
             </li>
           ))}
         </ul>
@@ -91,11 +91,11 @@ export const About = () => {
 
 export const Contact = () => (
   <article className="py-2 md:py-8">
-    <section className="grid overflow-hidden rounded-[2rem] bg-white shadow-xl lg:grid-cols-[1.05fr_.95fr]">
-      <div className="relative flex min-h-[34rem] flex-col justify-between overflow-hidden bg-leaf p-7 text-white md:min-h-[42rem] md:p-12">
+    <section className="grid overflow-hidden rounded-2xl bg-white lg:grid-cols-[1.05fr_.95fr]">
+      <div className="relative flex min-h-[34rem] flex-col justify-between overflow-hidden bg-forest p-7 text-cream md:min-h-[42rem] md:p-12">
         <img src={munnarImage} alt="Golden-hour view of a winding road through Munnar's tea hills"
           className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-linear-to-t from-leaf/95 via-leaf/45 to-black/10" />
+        <div className="absolute inset-0 bg-linear-to-t from-forest/95 via-forest/45 to-black/10" />
         <p className="relative w-fit rounded-full border border-white/40 bg-black/15 px-4 py-2 text-sm font-medium tracking-widest uppercase backdrop-blur-sm">
           Your next story starts here
         </p>
@@ -121,10 +121,10 @@ export const Contact = () => (
       <div className="p-7 md:p-12">
         <p className="text-sm font-semibold tracking-[0.2em] text-sun uppercase">Let’s talk travel</p>
         <h2 className="mt-3 text-4xl font-semibold text-leaf">What are you imagining?</h2>
-        <p className="mb-7 mt-3 leading-relaxed text-stone-600">
+        <p className="mb-7 mt-3 leading-relaxed text-muted">
           Leave us a few details and we’ll get the conversation started. It’s okay if you’re still figuring it out.
         </p>
-        <EnquiryForm />
+        <EnquiryForm showHelpPanel={false} />
       </div>
     </section>
   </article>

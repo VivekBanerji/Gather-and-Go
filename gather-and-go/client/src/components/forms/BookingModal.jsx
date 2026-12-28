@@ -4,7 +4,7 @@ import { api, errorText, useFetch } from '../../api';
 const money = (amount) => `₹${amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 function PaymentDetails({ settings, loading, error }) {
-  if (loading) return <p className="text-sm text-stone-600">Loading payment details…</p>;
+  if (loading) return <p className="text-sm text-muted">Loading payment details…</p>;
   if (error) return <p role="alert" className="text-sm text-red-700">{error}</p>;
   return (
     <div className="grid gap-3 rounded-2xl bg-white p-4 sm:grid-cols-[auto_1fr] sm:items-center">
@@ -12,14 +12,14 @@ function PaymentDetails({ settings, loading, error }) {
         <img src={settings.qrImage} alt="Scan to pay Gather&Go" className="mx-auto max-h-48 max-w-48 object-contain" />
       )}
       {settings?.paymentPhone && (
-        <p className="text-sm text-stone-700">
+        <p className="text-sm text-ink">
           Payment phone / UPI contact:{' '}
           <a className="font-semibold text-leaf underline" href={`tel:${settings.paymentPhone.replace(/[^\d+]/g, '')}`}>
             {settings.paymentPhone}
           </a>
         </p>
       )}
-      <p className="text-sm leading-relaxed text-stone-600 sm:col-span-2">
+      <p className="text-sm leading-relaxed text-muted sm:col-span-2">
         Your booking stays pending until the Gather&amp;Go team verifies the payment.
       </p>
     </div>
@@ -78,33 +78,33 @@ export default function BookingModal({ listing, listingType }) {
         <div role="dialog" aria-modal="true" aria-labelledby="booking-title"
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4"
           onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-          <section className="my-auto w-full max-w-xl rounded-3xl bg-mist p-5 shadow-2xl md:p-8">
+          <section className="my-auto w-full max-w-xl rounded-3xl bg-mist p-5 md:p-8">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-sm font-semibold tracking-[0.16em] text-sun uppercase">Plan your journey</p>
                 <h2 id="booking-title" className="mt-1 font-display text-3xl text-leaf">{listing.title || listing.name}</h2>
-                <p className="mt-1 text-sm text-stone-600">From {money(price)} per guest</p>
+                <p className="mt-1 text-sm text-muted">From {money(price)} per guest</p>
               </div>
               <button type="button" aria-label="Close booking form"
-                className="rounded-full bg-white px-3 py-1.5 text-lg text-stone-500 hover:text-leaf"
+                className="rounded-full bg-white px-3 py-1.5 text-lg text-muted hover:text-leaf"
                 onClick={() => setOpen(false)}>×</button>
             </div>
 
             {confirmation ? (
               <div className="mt-6 rounded-2xl border border-leaf/15 bg-white p-5">
                 <p className="font-display text-2xl text-leaf">Request received</p>
-                <p className="mt-2 leading-relaxed text-stone-600">{confirmation.message}</p>
+                <p className="mt-2 leading-relaxed text-muted">{confirmation.message}</p>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  <div><dt className="text-stone-500">Total</dt><dd className="font-semibold">{money(confirmation.booking.totalAmount)}</dd></div>
-                  <div><dt className="text-stone-500">Requested now</dt><dd className="font-semibold">{money(dueNow)}</dd></div>
-                  <div><dt className="text-stone-500">Payment method</dt><dd className="font-semibold">{paymentMethod === 'qr' ? 'QR / UPI' : 'Offline'}</dd></div>
+                  <div><dt className="text-muted">Total</dt><dd className="font-semibold">{money(confirmation.booking.totalAmount)}</dd></div>
+                  <div><dt className="text-muted">Requested now</dt><dd className="font-semibold">{money(dueNow)}</dd></div>
+                  <div><dt className="text-muted">Payment method</dt><dd className="font-semibold">{paymentMethod === 'qr' ? 'QR / UPI' : 'Offline'}</dd></div>
                 </dl>
                 {paymentMethod === 'qr' && (
                   <div className="mt-4">
                     <PaymentDetails settings={paymentSettings} loading={paymentLoading} error={paymentLoadError} />
                   </div>
                 )}
-                <p className="mt-4 text-sm text-stone-500">Payment remains pending until your booking team confirms it.</p>
+                <p className="mt-4 text-sm text-muted">Payment remains pending until your booking team confirms it.</p>
                 <button type="button" className="btn mt-5" onClick={() => setOpen(false)}>Done</button>
               </div>
             ) : (
@@ -140,32 +140,32 @@ export default function BookingModal({ listing, listingType }) {
 
                 <fieldset className="grid gap-2">
                   <legend className="mb-2 text-sm font-semibold text-leaf">Booking payment plan</legend>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-stone-200 bg-white p-4">
+                  <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-white p-4">
                     <input className="mt-1" type="radio" name="bookingType" value="full"
                       checked={bookingType === 'full'} onChange={() => setBookingType('full')} />
-                    <span><span className="block font-semibold">Full payment · {money(total)}</span><span className="text-sm text-stone-500">Pay the full trip total.</span></span>
+                    <span><span className="block font-semibold">Full payment · {money(total)}</span><span className="text-sm text-muted">Pay the full trip total.</span></span>
                   </label>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-stone-200 bg-white p-4">
+                  <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-white p-4">
                     <input className="mt-1" type="radio" name="bookingType" value="reservation_1_3"
                       checked={bookingType === 'reservation_1_3'} onChange={() => setBookingType('reservation_1_3')} />
-                    <span><span className="block font-semibold">Reserve with 1/3 · {money(deposit)}</span><span className="text-sm text-stone-500">The remaining {money(total - deposit)} stays pending.</span></span>
+                    <span><span className="block font-semibold">Reserve with 1/3 · {money(deposit)}</span><span className="text-sm text-muted">The remaining {money(total - deposit)} stays pending.</span></span>
                   </label>
                 </fieldset>
                 <fieldset className="grid gap-2">
                   <legend className="mb-2 text-sm font-semibold text-leaf">How would you like to pay?</legend>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-stone-200 bg-white p-4">
+                  <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-white p-4">
                     <input className="mt-1" type="radio" name="paymentMethod" value="offline"
                       checked={paymentMethod === 'offline'} onChange={() => setPaymentMethod('offline')} />
-                    <span><span className="block font-semibold">Pay offline</span><span className="text-sm text-stone-500">Arrange payment with our team; it will be recorded after confirmation.</span></span>
+                    <span><span className="block font-semibold">Pay offline</span><span className="text-sm text-muted">Arrange payment with our team; it will be recorded after confirmation.</span></span>
                   </label>
-                  <label className={`flex items-start gap-3 rounded-2xl border border-stone-200 bg-white p-4 ${paymentSettings?.qrImage || paymentSettings?.paymentPhone ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}>
+                  <label className={`flex items-start gap-3 rounded-2xl border border-border bg-white p-4 ${paymentSettings?.qrImage || paymentSettings?.paymentPhone ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}>
                     <input className="mt-1" type="radio" name="paymentMethod" value="qr"
                       checked={paymentMethod === 'qr'}
                       disabled={!paymentSettings?.qrImage && !paymentSettings?.paymentPhone}
                       onChange={() => setPaymentMethod('qr')} />
                     <span>
                       <span className="block font-semibold">Pay with QR / UPI</span>
-                      <span className="text-sm text-stone-500">
+                      <span className="text-sm text-muted">
                         {paymentSettings?.qrImage || paymentSettings?.paymentPhone
                           ? 'Show payment details before and after sending your request.'
                           : paymentLoading ? 'Loading payment options…' : 'QR / UPI details are not set up yet; choose offline.'}
@@ -176,7 +176,7 @@ export default function BookingModal({ listing, listingType }) {
                 {paymentMethod === 'qr' && (
                   <PaymentDetails settings={paymentSettings} loading={paymentLoading} error={paymentLoadError} />
                 )}
-                <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
+                <p className="rounded-xl bg-sand px-4 py-3 text-sm leading-relaxed text-ink">
                   This form records a booking request. QR / UPI transfers are not automatically verified; our team will confirm payment.
                 </p>
                 {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}

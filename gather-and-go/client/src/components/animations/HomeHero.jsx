@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import munnarImage from '../../images/munnar-golden-hour.png';
 import { useFetch } from '../../api';
@@ -56,7 +56,10 @@ export default function HomeHero() {
   const progress = useMotionValue(0);
   const manualPauseTimer = useRef(null);
   const swipeStart = useRef(null);
+  const heroRef = useRef(null);
   const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -72]);
   const activeIndex = selectedIndex % destinations.length;
   const active = destinations[activeIndex];
   const paused = manualPaused;
@@ -119,9 +122,10 @@ export default function HomeHero() {
   };
 
   return (
-    <section
-      className="relative isolate h-[calc(100svh-4.5rem)] min-h-[88vh] max-h-[58rem] touch-pan-y cursor-grab select-none overflow-hidden bg-[#18251c] text-white active:cursor-grabbing"
-      style={{ width: '100vw', marginLeft: 'calc(50% - 50vw)' }}
+    <motion.section
+      ref={heroRef}
+      className="relative isolate h-[100svh] min-h-[88vh] touch-pan-y cursor-grab select-none overflow-hidden bg-forest text-white active:cursor-grabbing"
+      style={{ width: '100vw', marginLeft: 'calc(50% - 50vw)', y: heroY }}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerCancel={() => { swipeStart.current = null; }}
@@ -154,12 +158,12 @@ export default function HomeHero() {
           <motion.div
             key={active.id}
             className="max-w-xl"
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: reduceMotion ? 0.15 : 0.42, ease: 'easeOut' }}
+            initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -12, filter: 'blur(8px)' }}
+            transition={{ duration: reduceMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="text-sm font-bold tracking-[0.2em] text-amber-200 uppercase">
+            <p className="text-[11px] font-bold tracking-[0.16em] text-amber-200 uppercase">
               Stop {activeIndex + 1} of {destinations.length}
             </p>
             <h2 className="my-4 font-display text-5xl font-semibold leading-[1.05] md:text-7xl">
@@ -168,7 +172,7 @@ export default function HomeHero() {
             <p className="mb-7 max-w-lg text-base leading-relaxed text-white/90 md:text-xl">
               {active.subtitle}
             </p>
-            <Link to={active.ctaLink} className="btn rounded-full bg-sun px-6 py-3.5 text-white shadow-xl hover:bg-sun/90">
+            <Link to={active.ctaLink} className="btn rounded-full bg-cream px-6 py-3.5 text-forest hover:bg-sand">
               {active.ctaText}
             </Link>
           </motion.div>
@@ -207,6 +211,6 @@ export default function HomeHero() {
           );
         })}
       </nav>
-    </section>
+    </motion.section>
   );
 }

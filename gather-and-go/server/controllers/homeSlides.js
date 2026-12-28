@@ -81,8 +81,9 @@ export const updateSlide = async (req, res) => {
 };
 
 export const deleteSlide = async (req, res) => {
-  const slide = await HomeSlide.findByIdAndDelete(req.params.id);
+  const slide = await HomeSlide.findById(req.params.id);
   if (!slide) return notFound(res);
   await deleteFiles(filesOf(slide));
-  res.status(204).end();
+  await slide.deleteOne();
+  res.json({ message: 'Homepage slide deleted successfully' });
 };

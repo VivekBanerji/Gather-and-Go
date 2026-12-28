@@ -43,9 +43,10 @@ export const crud = (Model, populate = '') => ({
     res.json(saved);
   },
   async remove(req, res) {
-    const doc = await Model.findByIdAndDelete(req.params.id);
+    const doc = await Model.findById(req.params.id);
     if (!doc) return notFound(res);
     await deleteFiles(filesOf(doc));
-    res.status(204).end();
+    await doc.deleteOne();
+    res.json({ message: `${Model.modelName} deleted successfully` });
   },
 });

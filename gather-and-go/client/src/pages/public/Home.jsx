@@ -15,7 +15,7 @@ const why = [
 const Heading = ({ kicker, children, to }) => (
   <ScrollReveal className="mt-24 mb-8 flex flex-wrap items-end justify-between gap-4">
     <div>
-      <p className="text-sm font-medium tracking-widest text-sun uppercase">{kicker}</p>
+      <p className="text-[11px] font-medium tracking-[0.16em] text-sun uppercase">{kicker}</p>
       <h2 className="mt-2 text-4xl font-semibold text-leaf md:text-5xl">{children}</h2>
     </div>
     {to && <Link to={to} className="font-medium text-leaf hover:underline">See all →</Link>}
@@ -26,7 +26,7 @@ const Tile = ({ to, image, title, text }) => {
   const [failedImage, setFailedImage] = useState('');
   const showImage = image && image !== failedImage;
   return (
-    <Link to={to} className="group relative block aspect-3/4 overflow-hidden rounded-3xl bg-linear-to-br from-leaf to-emerald-700 text-white shadow-lg">
+    <Link to={to} className="group relative block aspect-3/4 overflow-hidden rounded-3xl bg-leaf text-white">
       {showImage && <img src={image} alt="" loading="lazy" onError={() => setFailedImage(image)}
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-110" />}
       <div className="absolute inset-0 bg-linear-to-t from-black/80 to-transparent" />
@@ -47,7 +47,7 @@ export default function Home() {
   return (
     <>
       <h1 className="sr-only">Gather&amp;Go group trips in Kerala</h1>
-      <div className="-mt-8">
+      <div className="-mt-28">
         <HomeHero />
       </div>
 
@@ -101,16 +101,18 @@ export default function Home() {
             <ScrollReveal className="h-full rounded-3xl bg-white p-6 shadow-sm">
               <p className="font-display mb-6 text-4xl text-sun/70">0{i + 1}</p>
               <h3 className="font-semibold text-leaf">{title}</h3>
-              <p className="mt-2 text-stone-600">{text}</p>
+              <p className="mt-2 text-muted">{text}</p>
             </ScrollReveal>
           </li>
         ))}
       </ul>
 
-      <ScrollReveal className="mt-24 rounded-[2.5rem] bg-linear-to-br from-leaf to-emerald-900 px-6 py-16 text-center text-white">
-        <h2 className="text-4xl font-semibold md:text-5xl">Ready for the hills?</h2>
+      <ScrollReveal className="mt-24 rounded-2xl bg-forest px-6 py-14 text-center text-cream">
+        <h2 className="text-4xl font-medium md:text-5xl">
+          Go somewhere.<br /><span className="italic">Feel something.</span>
+        </h2>
         <p className="my-4 text-lg">Tell us when you want to go and who is coming.</p>
-        <Link to="/contact" className="btn bg-sun">Plan my trip</Link>
+        <Link to="/contact" className="btn bg-cream text-forest">Plan my trip</Link>
       </ScrollReveal>
     </>
   );

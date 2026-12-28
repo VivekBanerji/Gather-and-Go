@@ -15,20 +15,20 @@ export default function TripDetail() {
   if (!trip) return <Status loading={loading} error={error} />;
   return (
     <article className="space-y-10">
-      {trip.coverImage && <img src={trip.coverImage} alt="" className="max-h-[34rem] w-full rounded-[2rem] object-cover shadow-lg" />}
+      {trip.coverImage && <img src={trip.coverImage} alt="" className="max-h-[34rem] w-full rounded-md object-cover" />}
       <section className="grid gap-8 md:grid-cols-[1fr_auto] md:items-start">
         <div>
-          <p className="text-sm font-semibold tracking-[0.18em] text-sun uppercase">Go a little further</p>
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-sun uppercase">Go a little further</p>
           <h1 className="mt-2 text-4xl font-semibold text-leaf md:text-5xl">{trip.title}</h1>
           <p className="mt-3">
             <span className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${tripScheduleClasses[getTripSchedule(trip).kind]}`}>
               {getTripSchedule(trip).label}
             </span>
           </p>
-          <p className="mt-4 max-w-3xl whitespace-pre-line text-lg leading-relaxed text-stone-600">{trip.summary}</p>
+          <p className="mt-4 max-w-3xl whitespace-pre-line text-lg leading-relaxed text-muted">{trip.summary}</p>
         </div>
         <div className="rounded-3xl bg-white p-6 shadow-sm md:min-w-64">
-          <p className="text-sm text-stone-500">Price per guest</p>
+          <p className="text-sm text-muted">Price per guest</p>
           <p className="mt-1 font-display text-3xl text-leaf">
             {trip.price != null ? `₹${trip.price.toLocaleString('en-IN')}` : 'On request'}
           </p>
@@ -43,7 +43,7 @@ export default function TripDetail() {
             {trip.slots.map((slot) => (
               <li key={slot._id} className="rounded-2xl bg-mist p-4">
                 <p className="font-semibold text-leaf">{slot.slotName}</p>
-                <p className="mt-1 text-sm text-stone-600">
+                <p className="mt-1 text-sm text-muted">
                   {new Date(slot.startDate).toLocaleDateString('en-IN')} – {new Date(slot.endDate).toLocaleDateString('en-IN')}
                 </p>
                 <p className="mt-2 text-sm text-sun">{slot.availableSeats} spaces available</p>
@@ -51,7 +51,7 @@ export default function TripDetail() {
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-stone-600">No scheduled slots yet. You can still request a booking and choose a slot later.</p>
+          <p className="mt-3 text-muted">No scheduled slots yet. You can still request a booking and choose a slot later.</p>
         )}
       </section>
 
@@ -60,14 +60,14 @@ export default function TripDetail() {
       {trip.itinerary.map((d) => (
         <div key={d._id} className="rounded-2xl bg-white p-5 shadow-sm">
           <h3 className="font-semibold text-leaf">Day {d.day}: {d.title}</h3>
-          <p className="mt-2 whitespace-pre-line text-stone-600">{d.details}</p>
+          <p className="mt-2 whitespace-pre-line text-muted">{d.details}</p>
         </div>
       ))}
       <Gallery items={trip.gallery} />
-      <section className="rounded-3xl bg-leaf p-6 text-white md:p-8">
+      <section className="rounded-[28px] border border-white/15 bg-forest p-6 text-cream shadow-[0_12px_40px_rgba(11,61,40,0.18)] ring-1 ring-inset ring-white/10 sm:p-8 lg:p-10">
         <h2 className="font-display text-3xl">Have a question before you go?</h2>
-        <p className="mt-2 text-white/75">Send us a note and we’ll help with the details.</p>
-        <div className="mt-5 max-w-md"><EnquiryForm trip={trip._id} /></div>
+        <p className="mt-2 text-cream/75">Send us a note and we’ll help with the details.</p>
+        <div className="mt-5"><EnquiryForm trip={trip._id} /></div>
       </section>
     </article>
   );
