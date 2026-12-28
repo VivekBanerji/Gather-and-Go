@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
+import PaymentSettings from '../models/PaymentSettings.js';
 import Stay from '../models/Stay.js';
 import Trip from '../models/Trip.js';
 
@@ -67,6 +68,7 @@ const bookingInput = (body, addedBy, createdBy) => ({
   phone: body.phone,
   guests: body.guests,
   bookingType: body.bookingType,
+  paymentMethod: body.paymentMethod || 'offline',
   totalAmount: body.totalAmount,
   paidAmount: 0,
   addedBy,
@@ -86,8 +88,15 @@ const createBooking = async (req, res, addedBy) => {
       typeof body.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email) ||
       typeof body.phone !== 'string' || !body.phone.trim() ||
       !Number.isInteger(guestCount) || guestCount < 1 || guestCount > 50 ||
-      !['full', 'reservation_1_3'].includes(body.bookingType)) {
+      !['full', 'reservation_1_3'].includes(body.bookingType) ||
+      (body.paymentMethod != null && !['qr', 'offline'].includes(body.paymentMethod))) {
     return res.status(400).json({ message: 'Enter valid booking and contact details' });
+  }
+
+  if (body.paymentMethod === 'qr' && addedBy === 'public') {
+    const settings = await PaymentSettings.findById('payment').lean();
+    if (!settings?.qrImage && !settings?.paymentPhone)
+      return res.status(400).json({ message: 'QR / phone payment is not configured yet' });
   }
 
   const entry = await getListing(body.listingType, body.listingId);
@@ -118,13 +127,14 @@ const createBooking = async (req, res, addedBy) => {
   try {
     const booking = await Booking.create(input);
     return res.status(201).json({
-      message: 'Request received. Payment is not collected online; our team will confirm it with you.',
+      message: 'Booking request received. Our team will verify and confirm your payment.',
       booking: {
         id: booking.id,
         totalAmount: booking.totalAmount,
         depositAmount: booking.depositAmount,
         balanceAmount: booking.balanceAmount,
         paymentStatus: booking.paymentStatus,
+        paymentMethod: booking.paymentMethod,
       },
     });
   } catch (error) {

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getTripSchedule, tripScheduleClasses } from '../../tripSchedule.js';
 
-export default function Card({ to, image, title, text, tag }) {
+export default function Card({ to, image, title, text, tag, dateLabel, dateTone }) {
   const [failedImage, setFailedImage] = useState('');
   const showImage = image && image !== failedImage;
   const body = (
@@ -21,6 +22,7 @@ export default function Card({ to, image, title, text, tag }) {
         {tag && <p className="mb-1 text-sm font-medium text-sun">{tag}</p>}
         <h3 className="text-lg font-semibold">{title}</h3>
         {text && <p className="mt-1 line-clamp-3 text-stone-600">{text}</p>}
+        {dateLabel && <p className="mt-3"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${dateTone}`}>{dateLabel}</span></p>}
         {to && <p className="mt-auto pt-4 font-medium text-leaf">View details →</p>}
       </div>
     </article>
@@ -30,5 +32,6 @@ export default function Card({ to, image, title, text, tag }) {
 
 export const TripCard = ({ trip }) => (
   <Card to={`/trips/${trip.slug}`} image={trip.coverImage} title={trip.title} text={trip.summary}
+    dateLabel={getTripSchedule(trip).label} dateTone={tripScheduleClasses[getTripSchedule(trip).kind]}
     tag={trip.price != null ? `₹${trip.price.toLocaleString('en-IN')}` : 'Price on request'} />
 );

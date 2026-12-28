@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useFetch } from '../../api';
 import BookingModal from '../../components/forms/BookingModal.jsx';
+import EnquiryForm from '../../components/forms/EnquiryForm.jsx';
 import Status from '../../components/Status.jsx';
 
 export default function StayDetail() {
@@ -43,6 +44,12 @@ export default function StayDetail() {
         ) : (
           <p className="mt-3 text-stone-600">No dates are listed yet. Request a booking and the team can assign a slot later.</p>
         )}
+      </section>
+
+      <section className="rounded-3xl border border-leaf/10 bg-white p-6 md:p-8">
+        <p className="text-sm font-semibold tracking-[0.18em] text-sun uppercase">Questions about this stay?</p>
+        <h2 className="mt-2 font-display text-3xl text-leaf">Send an enquiry</h2>
+        <div className="mt-5 max-w-md"><EnquiryForm stay={stay._id} /></div>
       </section>
     </article>
   );

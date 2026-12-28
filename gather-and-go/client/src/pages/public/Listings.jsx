@@ -1,6 +1,7 @@
 import { useFetch } from '../../api';
 import Card from '../../components/cards/Card.jsx';
 import Status from '../../components/Status.jsx';
+import { getTripSchedule, tripScheduleClasses } from '../../tripSchedule.js';
 
 function Listing({ title, url, toCard }) {
   const { data, loading, error } = useFetch(url);
@@ -27,6 +28,8 @@ export const Trips = () => <Listing key="t" title="Trips" url="/trips"
     image: t.coverImage,
     title: t.title,
     text: t.summary,
+    dateLabel: getTripSchedule(t).label,
+    dateTone: tripScheduleClasses[getTripSchedule(t).kind],
     tag: t.price != null ? `₹${t.price.toLocaleString('en-IN')}` : 'Price on request',
   })} />;
 

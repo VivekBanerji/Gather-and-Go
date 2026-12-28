@@ -10,12 +10,14 @@ import { About, Contact, NotFound } from '../pages/public/Info.jsx';
 import Login from '../pages/admin/Login.jsx';
 import Dashboard from '../pages/admin/Dashboard.jsx';
 import Enquiries from '../pages/admin/Enquiries.jsx';
+import Overview from '../pages/admin/Overview.jsx';
 import AboutSettings from '../pages/admin/AboutSettings.jsx';
+import PaymentSettings from '../pages/admin/PaymentSettings.jsx';
 import SlotsManager from '../pages/admin/SlotsManager.jsx';
 import { Bookings, Reservations, Tourists } from '../pages/admin/BookingManagement.jsx';
 import { CoAdmins, Instructors } from '../pages/admin/StaffManagement.jsx';
 import InstructorDashboard from '../pages/instructor/InstructorDashboard.jsx';
-import { ManagePlaces, ManageExperiences, ManageTrips, ManageStays } from '../pages/admin/Manage.jsx';
+import { ManagePlaces, ManageExperiences, ManageTrips, ManageStays, ManageHomeSlides } from '../pages/admin/Manage.jsx';
 
 export default function AppRoutes() {
   return (
@@ -35,7 +37,8 @@ export default function AppRoutes() {
       </Route>
       <Route path="admin/login" element={<Login />} />
       <Route path="admin" element={<ProtectedRoute roles={['admin', 'coadmin']}><Dashboard /></ProtectedRoute>}>
-        <Route index element={<Enquiries />} />
+        <Route index element={<Overview />} />
+        <Route path="enquiries" element={<Enquiries />} />
         <Route path="registrations" element={<Bookings />} />
         <Route path="reservations" element={<Reservations />} />
         <Route path="tourists" element={<Tourists />} />
@@ -43,6 +46,8 @@ export default function AppRoutes() {
         <Route path="instructors" element={<Instructors />} />
         <Route path="coadmins" element={<ProtectedRoute roles={['admin']}><CoAdmins /></ProtectedRoute>} />
         <Route path="about" element={<ProtectedRoute roles={['admin']}><AboutSettings /></ProtectedRoute>} />
+        <Route path="payment-settings" element={<ProtectedRoute roles={['admin']}><PaymentSettings /></ProtectedRoute>} />
+        <Route path="slides" element={<ProtectedRoute roles={['admin']}><ManageHomeSlides /></ProtectedRoute>} />
         <Route path="places" element={<ProtectedRoute roles={['admin']}><ManagePlaces /></ProtectedRoute>} />
         <Route path="experiences" element={<ProtectedRoute roles={['admin']}><ManageExperiences /></ProtectedRoute>} />
         <Route path="trips" element={<ProtectedRoute roles={['admin']}><ManageTrips /></ProtectedRoute>} />

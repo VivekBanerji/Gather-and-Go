@@ -6,7 +6,7 @@ const links = ['experiences', 'destinations', 'trips', 'stays', 'about', 'contac
 export default function PublicLayout() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const whatsapp = import.meta.env.VITE_WHATSAPP;
+  const whatsapp = import.meta.env.VITE_WHATSAPP || '918590942157';
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -55,6 +55,19 @@ export default function PublicLayout() {
               <p className="mt-4 max-w-sm leading-relaxed text-white/70">
                 Thoughtful journeys through Kerala, made richer by the people and stories along the way.
               </p>
+              <a
+                href="https://www.instagram.com/gatherandgo.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition hover:text-white"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+                  <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.7" />
+                  <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
+                  <circle cx="17.5" cy="6.8" r="1" fill="currentColor" />
+                </svg>
+                Follow us on Instagram
+              </a>
             </div>
             <div>
               <p className="mb-4 text-sm font-semibold tracking-[0.16em] text-amber-200 uppercase">Explore</p>

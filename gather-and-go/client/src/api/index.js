@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
 
@@ -22,6 +22,7 @@ export const errorText = (e) => e.response?.data?.message || 'Could not reach th
 export function useFetch(url) {
   const [state, setState] = useState({ loading: true });
   const [version, setVersion] = useState(0);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => {
     let live = true;
     setState((s) => (s.url === url ? s : { loading: true, url }));
@@ -30,5 +31,5 @@ export function useFetch(url) {
       .catch((e) => live && setState({ url, error: errorText(e) }));
     return () => { live = false; };
   }, [url, version]);
-  return { ...state, reload: () => setVersion((v) => v + 1) };
+  return { ...state, reload };
 }

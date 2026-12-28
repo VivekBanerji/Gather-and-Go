@@ -1,10 +1,9 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFetch } from '../../api';
 import { TripCard } from '../../components/cards/Card.jsx';
 import ScrollReveal from '../../components/animations/ScrollReveal.jsx';
-
-const HillJourney = lazy(() => import('../../components/animations/HillJourney.jsx'));
+import HomeHero from '../../components/animations/HomeHero.jsx';
 
 const why = [
   ['Curated experiences', 'Trips planned around the hills, not a checklist.'],
@@ -49,9 +48,7 @@ export default function Home() {
     <>
       <h1 className="sr-only">Gather&amp;Go group trips in Kerala</h1>
       <div className="-mt-8">
-        <Suspense fallback={<div className="h-screen" />}>
-          <HillJourney />
-        </Suspense>
+        <HomeHero />
       </div>
 
       <ScrollReveal className="mx-auto mt-24 max-w-3xl text-center">

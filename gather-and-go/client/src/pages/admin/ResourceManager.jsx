@@ -3,8 +3,11 @@ import { api, errorText, useFetch } from '../../api';
 import MediaUploader from '../../components/forms/MediaUploader.jsx';
 import Status from '../../components/Status.jsx';
 
-function Field({ field, value, onChange }) {
+function Field({ field, value, onChange, onSelectSource }) {
   const { type, label, options } = field;
+
+  if (type === 'slideSource')
+    return <ListingSourceSelector value={value} onChange={onChange} onSelectSource={onSelectSource} />;
 
   if (type === 'checkbox')
     return <label className="flex gap-2"><input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} />{label}</label>;
@@ -53,16 +56,21 @@ function Field({ field, value, onChange }) {
     return <List field={field} value={value || []} onChange={onChange} />;
 
   const Tag = type === 'textarea' ? 'textarea' : 'input';
+  const inputValue = type === 'date'
+    ? value && !Number.isNaN(new Date(value).getTime()) ? new Date(value).toISOString().slice(0, 10) : ''
+    : value ?? '';
   return (
     <label>{label}
-      <Tag type={type === 'textarea' ? undefined : type || 'text'} value={value ?? ''} required={field.required} onChange={(e) => onChange(e.target.value)} />
+      <Tag type={type === 'textarea' ? undefined : type || 'text'} value={inputValue}
+        required={field.required} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
 }
 
 function Select({ label, value, options, onChange, remote }) {
   const { data } = useFetch(remote ? '/destinations' : '/experiences');
-  const list = remote ? (data || []).map((d) => [d._id, d.name]) : options.map((o) => [o, o]);
+  const list = remote ? (data || []).map((d) => [d._id, d.name]) :
+    options.map((option) => Array.isArray(option) ? option : [option, option]);
   return (
     <label>{label}
       <select value={value?._id || value || ''} onChange={(e) => onChange(e.target.value)}>
@@ -70,6 +78,76 @@ function Select({ label, value, options, onChange, remote }) {
         {list.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
       </select>
     </label>
+  );
+}
+
+function ListingSourceSelector({ value, onChange, onSelectSource }) {
+  const destinations = useFetch('/destinations');
+  const trips = useFetch('/trips');
+  const stays = useFetch('/stays');
+  const [sourceType, setSourceType] = useState(value?.type || '');
+  const sources = { destination: destinations, trip: trips, stay: stays };
+  const current = sources[sourceType];
+  const items = (current?.data || []).filter((item) => item.isPublished);
+  const paths = { destination: 'destinations', trip: 'trips', stay: 'stays' };
+  const clearSource = () => onSelectSource({
+    source: null,
+    sourceType: null,
+    sourceId: null,
+    title: '',
+    subtitle: '',
+    ctaText: '',
+    ctaLink: '',
+    coverImage: '',
+  });
+  const selectItem = (id) => {
+    if (!id) return clearSource();
+    const item = items.find((entry) => entry._id === id);
+    if (!item) return clearSource();
+    const title = item.title || item.name;
+    onSelectSource({
+      source: { type: sourceType, id: item._id },
+      sourceType,
+      sourceId: item._id,
+      title,
+      subtitle: item.summary || item.description || '',
+      ctaText: `Explore ${title} →`,
+      ctaLink: `/${paths[sourceType]}/${item.slug}`,
+      coverImage: item.coverImage || '',
+    });
+  };
+
+  return (
+    <div className="grid gap-3">
+      <label>Use an existing destination, trip, or stay
+        <select value={sourceType} onChange={(event) => {
+          setSourceType(event.target.value);
+          clearSource();
+        }}>
+          <option value="">Custom slide</option>
+          <option value="destination">Destination</option>
+          <option value="trip">Trip</option>
+          <option value="stay">Stay</option>
+        </select>
+      </label>
+      {sourceType && (
+        <>
+          <label>Choose a published item
+            <select value={value?.id || ''} onChange={(event) => selectItem(event.target.value)} disabled={current.loading}>
+              <option value="">Choose…</option>
+              {value?.id && !items.some((item) => item._id === value.id) && (
+                <option value={value.id}>Previously selected item (unavailable)</option>
+              )}
+              {items.map((item) => <option key={item._id} value={item._id}>{item.title || item.name}</option>)}
+            </select>
+          </label>
+          {current.error && <p role="alert" className="text-sm text-red-700">{current.error}</p>}
+          {!current.loading && !current.error && items.length === 0 && (
+            <p className="text-sm text-stone-500">No published {paths[sourceType]} are available to select.</p>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
@@ -91,7 +169,7 @@ function List({ field, value, onChange }) {
   );
 }
 
-export default function ResourceManager({ title, url, nameKey, fields }) {
+export default function ResourceManager({ title, url, nameKey, fields, initialValues = {} }) {
   const { data, loading, error, reload } = useFetch(url);
   const [form, setForm] = useState(null);
   const [note, setNote] = useState('');
@@ -103,9 +181,15 @@ export default function ResourceManager({ title, url, nameKey, fields }) {
     e.preventDefault();
     const body = {};
     for (const f of fields) {
-      const v = form[f.name];
+      const visible = !f.showWhen || form[f.showWhen.field] === f.showWhen.value;
+      const v = visible ? form[f.name] ?? f.defaultValue : null;
+      if (f.type === 'slideSource') {
+        body.sourceType = v?.type || null;
+        body.sourceId = v?.id || null;
+        continue;
+      }
       // Empty number or choice is stored as "not set"
-      body[f.name] = ['number', 'destination', 'select'].includes(f.type) && (v === '' || v == null) ? null : v?._id ?? v;
+      body[f.name] = ['number', 'date', 'destination', 'select'].includes(f.type) && (v === '' || v == null) ? null : v?._id ?? v;
     }
     try {
       await (form._id ? api.put(`${url}/${form._id}`, body) : api.post(url, body));
@@ -126,7 +210,7 @@ export default function ResourceManager({ title, url, nameKey, fields }) {
           <p className="text-sm font-semibold tracking-[0.18em] text-sun uppercase">Manage your catalog</p>
           <h2 className="mt-1 font-display text-4xl text-leaf">{title}</h2>
         </div>
-        <button className="btn" onClick={() => { setForm({}); setNote(''); }}>+ Add new</button>
+        <button className="btn" onClick={() => { setForm({ ...initialValues }); setNote(''); }}>+ Add new</button>
       </div>
       {note && <p role="status" className="mb-4 rounded-2xl bg-white px-4 py-3 text-sm text-leaf shadow-sm">{note}</p>}
 
@@ -134,7 +218,19 @@ export default function ResourceManager({ title, url, nameKey, fields }) {
         <form key={form._id || 'new'} onSubmit={save} className="mb-6 grid gap-5 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm md:p-7">
           <h3 className="font-display text-2xl text-leaf">{form._id ? `Edit ${form[nameKey]}` : `Add ${title.toLowerCase()}`}</h3>
           <div className="grid gap-4">
-            {fields.map((f) => <Field key={f.name} field={f} value={form[f.name]} onChange={change(f.name)} />)}
+            {fields.filter((f) => !f.showWhen || form[f.showWhen.field] === f.showWhen.value).map((f) => (
+              <Field
+                key={f.name}
+                field={f}
+                value={f.type === 'slideSource'
+                  ? form.source !== undefined
+                    ? form.source
+                    : form.sourceType ? { type: form.sourceType, id: String(form.sourceId) } : null
+                  : form[f.name]}
+                onChange={change(f.name)}
+                onSelectSource={(values) => setForm((current) => current && ({ ...current, ...values }))}
+              />
+            ))}
           </div>
           <div className="flex flex-wrap gap-3 border-t border-stone-100 pt-4">
             <button className="btn">Save</button>

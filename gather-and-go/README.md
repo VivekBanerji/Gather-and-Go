@@ -19,6 +19,11 @@ Site: http://localhost:5173  Admin: http://localhost:5173/admin
 
 Use the admin **About page** tab to upload or replace the photo shown on the About page. This uses the Cloudflare R2 settings below.
 
+## Homepage destination hero
+
+- The homepage hero uses a six-second Framer Motion crossfade and Ken Burns effect. Drag left or right to navigate without pausing autoplay on hover.
+- Admins can add, edit, order, and publish slides from **Admin studio → Homepage slides**. Select a published destination, trip, or stay to prefill the slide. Only published slides appear on the homepage; default destinations appear until at least one slide is published.
+
 ## Cloudflare R2
 
 1. Create a bucket and an API token with Object Read & Write for that bucket.

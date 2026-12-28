@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, errorText, useFetch } from '../../api';
 import Status from '../../components/Status.jsx';
 
 export default function Enquiries() {
   const { data, loading, error, reload } = useFetch('/enquiries');
   const [note, setNote] = useState('');
+  useEffect(() => {
+    const interval = window.setInterval(reload, 15000);
+    return () => window.clearInterval(interval);
+  }, [reload]);
   if (!data) return <Status loading={loading} error={error} />;
 
   const setStatus = async (id, status) => {
@@ -24,9 +28,15 @@ export default function Enquiries() {
           <p className="text-sm font-semibold tracking-[0.18em] text-sun uppercase">Guest messages</p>
           <h2 className="mt-1 font-display text-4xl text-leaf">Enquiries</h2>
         </div>
-        <p className="rounded-full bg-white px-4 py-2 text-sm font-medium text-stone-600 shadow-sm">
-          {data.length} {data.length === 1 ? 'message' : 'messages'}
-        </p>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={reload}
+            className="rounded-full border border-leaf/15 bg-white px-4 py-2 text-sm font-semibold text-leaf shadow-sm transition hover:bg-leaf/5">
+            Refresh
+          </button>
+          <p className="rounded-full bg-white px-4 py-2 text-sm font-medium text-stone-600 shadow-sm">
+            {data.length} {data.length === 1 ? 'message' : 'messages'}
+          </p>
+        </div>
       </div>
       {note && <p role="status" className="mb-4 rounded-2xl bg-white px-4 py-3 text-sm text-leaf shadow-sm">{note}</p>}
       {data.length === 0 ? (
@@ -47,7 +57,9 @@ export default function Enquiries() {
               </div>
               <div className="mt-4 flex flex-wrap gap-2 text-sm text-stone-500">
                 {q.email && <a className="rounded-full bg-mist px-3 py-1 hover:text-leaf" href={`mailto:${q.email}`}>{q.email}</a>}
-                {q.trip?.title && <span className="rounded-full bg-mist px-3 py-1">{q.trip.title}</span>}
+                {(q.trip?.title || q.stay?.name) && (
+                  <span className="rounded-full bg-mist px-3 py-1">{q.trip?.title || q.stay?.name}</span>
+                )}
               </div>
               <p className="mt-4 min-h-16 whitespace-pre-wrap rounded-2xl bg-mist/70 p-4 leading-relaxed text-stone-700">
                 {q.message || 'No message provided.'}

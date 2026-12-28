@@ -275,6 +275,9 @@ export function Bookings({ reservationsOnly = false }) {
                       booking.paymentStatus === 'paid' ? 'bg-leaf/10 text-leaf' :
                         booking.paymentStatus === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-sun/10 text-sun'
                     }`}>{booking.paymentStatus}</span>
+                    <p className="mt-2 text-xs text-stone-500">
+                      Method: {booking.paymentMethod === 'qr' ? 'QR / UPI' : 'Offline'}
+                    </p>
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex flex-col items-start gap-2">

@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { api, errorText } from '../../api';
 
-export default function EnquiryForm({ trip }) {
+export default function EnquiryForm({ trip, stay }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const whatsapp = import.meta.env.VITE_WHATSAPP;
+  const whatsapp = import.meta.env.VITE_WHATSAPP || '918590942157';
 
   const submit = async (e) => {
     e.preventDefault();
     const form = e.target;
     setBusy(true);
     try {
-      const { data } = await api.post('/enquiries', { ...Object.fromEntries(new FormData(form)), trip });
+      const { data } = await api.post('/enquiries', { ...Object.fromEntries(new FormData(form)), trip, stay });
       setNote(data.message);
       form.reset();
     } catch (err) {

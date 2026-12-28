@@ -6,5 +6,7 @@ export default mongoose.model('Enquiry', new mongoose.Schema({
   email: { type: String, trim: true, maxlength: 150 },
   message: { type: String, maxlength: 2000 },
   trip: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip' },
+  stay: { type: mongoose.Schema.Types.ObjectId, ref: 'Stay' },
   status: { type: String, enum: ['new', 'contacted', 'booked'], default: 'new' },
+  isRead: { type: Boolean, default: false },
 }, { timestamps: true }));

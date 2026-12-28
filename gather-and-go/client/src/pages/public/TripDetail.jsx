@@ -6,6 +6,7 @@ import EnquiryForm from '../../components/forms/EnquiryForm.jsx';
 import BookingModal from '../../components/forms/BookingModal.jsx';
 import Gallery from './Gallery.jsx';
 import { useEffect } from 'react';
+import { getTripSchedule, tripScheduleClasses } from '../../tripSchedule.js';
 
 export default function TripDetail() {
   const { slug } = useParams();
@@ -19,6 +20,11 @@ export default function TripDetail() {
         <div>
           <p className="text-sm font-semibold tracking-[0.18em] text-sun uppercase">Go a little further</p>
           <h1 className="mt-2 text-4xl font-semibold text-leaf md:text-5xl">{trip.title}</h1>
+          <p className="mt-3">
+            <span className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${tripScheduleClasses[getTripSchedule(trip).kind]}`}>
+              {getTripSchedule(trip).label}
+            </span>
+          </p>
           <p className="mt-4 max-w-3xl whitespace-pre-line text-lg leading-relaxed text-stone-600">{trip.summary}</p>
         </div>
         <div className="rounded-3xl bg-white p-6 shadow-sm md:min-w-64">

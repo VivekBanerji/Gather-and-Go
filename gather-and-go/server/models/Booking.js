@@ -22,6 +22,7 @@ const schema = new mongoose.Schema({
   phone: { type: String, required: true, trim: true, maxlength: 30 },
   guests: { type: Number, required: true, min: 1, max: 50 },
   bookingType: { type: String, required: true, enum: ['full', 'reservation_1_3'] },
+  paymentMethod: { type: String, enum: ['qr', 'offline'], default: 'offline' },
   totalAmount: { type: Number, required: true, min: 0 },
   depositAmount: { type: Number, required: true, min: 0 },
   paidAmount: { type: Number, default: 0, min: 0 },
